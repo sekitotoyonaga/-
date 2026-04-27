@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電力会社ディレクトリ — 問い合わせ電話番号一覧</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(160deg,#0a0e1a 0%,#111827 40%,#0f172a 100%);color:#e2e8f0;font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:32px 20px 0}
+.header-glow{background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 30%,#d97706 60%,#b45309 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.search-box{background:rgba(255,255,255,.04);border:1.5px solid rgba(251,191,36,.15);border-radius:14px;padding:14px 18px 14px 48px;font-size:16px;color:#f1f5f9;width:100%;outline:none;transition:all .3s;font-family:inherit}
+.search-box:focus{border-color:rgba(251,191,36,.5);background:rgba(255,255,255,.07);box-shadow:0 0 0 3px rgba(251,191,36,.1)}
+.search-box::placeholder{color:#64748b}
+.search-wrap{position:relative;margin-bottom:16px}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.35}
+.clear-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;display:none}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;margin-bottom:10px}
+.filters::-webkit-scrollbar{height:0}
+.filter-label{font-size:11px;color:#475569;margin-bottom:6px;font-weight:500;letter-spacing:.5px}
+.filter-btn{padding:7px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#94a3b8;font-size:12.5px;cursor:pointer;transition:all .25s;font-family:inherit;white-space:nowrap}
+.filter-btn:hover{background:rgba(251,191,36,.08);color:#fbbf24;border-color:rgba(251,191,36,.2)}
+.filter-btn.active{background:rgba(251,191,36,.15);color:#fbbf24;border-color:rgba(251,191,36,.4);font-weight:500}
+.results-wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.count{font-size:12px;color:#64748b;margin-bottom:8px}
+.list{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+.row:hover{background:rgba(251,191,36,.03)}
+.row:last-child{border-bottom:none}
+.row.unavailable{opacity:.5}
+.company-name{font-weight:500;font-size:14px;margin-bottom:4px;color:#f1f5f9}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:500;letter-spacing:.3px}
+.area-text{font-size:11px;color:#475569}
+.region-text{font-size:11px;color:#374151}
+.guide-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:600;background:rgba(56,189,248,.12);color:#38bdf8;letter-spacing:.3px}
+.note-text{font-size:10.5px;color:#f59e0b;margin-top:2px}
+.phone-link{display:inline-flex;align-items:center;gap:6px;color:#fbbf24;text-decoration:none;font-family:'Space Mono',monospace;font-size:14px;padding:4px 10px;border-radius:8px;transition:all .2s;letter-spacing:.5px}
+.phone-link:hover{background:rgba(251,191,36,.1)}
+.phone-na{color:#475569;font-size:13px;font-style:italic;padding:4px 10px}
+.copy-btn{background:none;border:1px solid rgba(255,255,255,.08);color:#64748b;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:11px;transition:all .2s;font-family:inherit}
+.copy-btn:hover{border-color:rgba(251,191,36,.3);color:#fbbf24}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:20px;padding-bottom:32px;flex-wrap:wrap}
+.page-btn{padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#94a3b8;cursor:pointer;font-size:13px;transition:all .2s;font-family:inherit}
+.page-btn:hover:not(:disabled){background:rgba(251,191,36,.1);color:#fbbf24;border-color:rgba(251,191,36,.3)}
+.page-btn:disabled{opacity:.3;cursor:default}
+.page-btn.current{background:rgba(251,191,36,.15);color:#fbbf24;border-color:rgba(251,191,36,.4)}
+.ellipsis{color:#475569;font-size:13px;padding:0 4px}
+.empty{padding:40px;text-align:center;color:#475569}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.footer{text-align:center;padding:12px 0 32px;font-size:11px;color:#334155}
+.stat-toggle{background:none;border:1px solid rgba(255,255,255,.06);border-radius:8px;color:#64748b;font-size:12px;padding:6px 12px;cursor:pointer;margin-bottom:16px;font-family:inherit;transition:all .2s}
+.stats-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:20px;margin-bottom:16px;display:none}
+.stats-box.open{display:block}
+.stat-row{margin-bottom:8px}
+.stat-row-head{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:3px}
+.stat-bar-bg{background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.stat-bar{height:6px;border-radius:3px;background:rgba(251,191,36,.7);transition:width .6s ease}
+@media(max-width:640px){.row{grid-template-columns:1fr;gap:6px;padding:12px 16px}.phone-link{font-size:13px}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+    <span style="font-size:28px">⚡</span>
+    <h1 class="header-glow" style="font-size:26px;font-weight:900;letter-spacing:-.5px">電力会社ディレクトリ</h1>
+  </div>
+  <p style="color:#64748b;font-size:13px;margin-bottom:24px;padding-left:2px" id="subtitle"></p>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-box" id="search" placeholder="会社名・電話番号・地域で検索..." autocomplete="off">
+    <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+  </div>
+
+  <div class="filter-label">地域</div>
+  <div class="filters" id="regionFilters"></div>
+
+  <div class="filter-label" style="margin-top:6px">カテゴリ</div>
+  <div class="filters" id="categoryFilters" style="margin-bottom:20px"></div>
+
+  <button class="stat-toggle" id="statToggle" onclick="toggleStats()">▼ 統計を表示</button>
+  <div class="stats-box" id="statsBox"></div>
+</div>
+
+<div class="results-wrap">
+  <div class="count" id="countText"></div>
+  <div class="list" id="listEl"></div>
+  <div class="pager" id="pagerEl"></div>
+  <div class="footer">※ 電話番号は変更される場合があります。最新情報は各社公式サイトをご確認ください。</div>
+</div>
+
+<script>
+const COMPANIES = [{"name": "北海道電力", "region": "北海道", "area": "北海道", "phone": "0120-12-6565", "category": "大手電力"}, {"name": "東北電力", "region": "東北", "area": "宮城県", "phone": "0120-066-774", "category": "大手電力", "guide": "5"}, {"name": "東京電力エナジーパートナー", "region": "関東", "area": "東京都", "phone": "0120-995-113", "category": "大手電力", "guide": "7"}, {"name": "中部電力ミライズ", "region": "中部", "area": "愛知県", "phone": "0120-921-691", "category": "大手電力"}, {"name": "北陸電力", "region": "北陸", "area": "富山県", "phone": "0120-776-453", "category": "大手電力", "guide": "6"}, {"name": "関西電力", "region": "関西", "area": "大阪府", "phone": "0800-777-8810", "category": "大手電力", "note": "指定地域外は繋がらない"}, {"name": "中国電力", "region": "中国", "area": "広島県", "phone": "0120-181-210", "category": "大手電力", "guide": "2"}, {"name": "四国電力", "region": "四国", "area": "香川県", "phone": "0120-410-761", "category": "大手電力", "guide": "6"}, {"name": "九州電力", "region": "九州", "area": "福岡県", "phone": "0800-777-9550", "category": "大手電力"}, {"name": "沖縄電力", "region": "沖縄", "area": "沖縄県", "phone": "0120-586-390", "category": "大手電力"}, {"name": "ENEOSでんき", "region": "全国", "area": "東京都", "phone": "0570-01-8704", "category": "新電力"}, {"name": "auでんき", "region": "全国", "area": "東京都", "phone": "0120-925-041", "category": "新電力"}, {"name": "ソフトバンクでんき", "region": "全国", "area": "東京都", "phone": "0800-170-3710", "category": "新電力"}, {"name": "楽天でんき（エナジー）", "region": "全国", "area": "東京都", "phone": "050-5840-7901", "category": "新電力", "guide": "2"}, {"name": "Looopでんき", "region": "全国", "area": "東京都", "phone": "0120-707-454", "category": "新電力"}, {"name": "CDエナジーダイレクト", "region": "関東", "area": "東京都", "phone": "0570-037-874", "category": "新電力", "guide": "3"}, {"name": "東京ガスの電気", "region": "関東", "area": "東京都", "phone": "0570-002-211", "category": "新電力", "guide": "1"}, {"name": "大阪ガスの電気", "region": "関西", "area": "大阪府", "phone": "0120-000-555", "category": "新電力"}, {"name": "HTBエナジー", "region": "全国", "area": "長崎県", "phone": "050-2018-1105", "category": "新電力"}, {"name": "ミツウロコでんき（グリーンエネルギー）", "region": "全国", "area": "東京都", "phone": "0120-326-230", "category": "新電力", "guide": "1→5（1→3→2）"}, {"name": "J:COM電力", "region": "全国", "area": "東京都", "phone": "0120-989-970", "category": "新電力"}, {"name": "丸紅新電力", "region": "全国", "area": "東京都", "phone": "0570-000-821", "category": "新電力"}, {"name": "イーレックス", "region": "全国", "area": "東京都", "phone": "0120-613-700", "category": "新電力"}, {"name": "エルピオでんき", "region": "関東", "area": "千葉県", "phone": "0120-23-5556", "category": "新電力", "note": "携帯から"}, {"name": "サニックスでんき", "region": "全国", "area": "福岡県", "phone": "0120-39-3150", "category": "新電力"}, {"name": "あしたでんき", "region": "全国", "area": "東京都", "phone": "-", "category": "新電力", "note": "⚠ サービス終了"}, {"name": "シン・エナジー（低圧電気）", "region": "全国", "area": "兵庫県", "phone": "078-201-7540", "category": "新電力"}, {"name": "自然電力", "region": "全国", "area": "福岡県", "phone": "0120-561-797", "category": "新電力"}, {"name": "みんな電力", "region": "全国", "area": "東京都", "phone": "03-6277-5441", "category": "新電力"}, {"name": "ハルエネでんき", "region": "全国", "area": "東京都", "phone": "0570-001-296", "category": "新電力"}, {"name": "Japan電力", "region": "全国", "area": "東京都", "phone": "050-2030-4643", "category": "新電力", "guide": "1→2"}, {"name": "スマ電", "region": "全国", "area": "大阪府", "phone": "0120-905-973", "category": "新電力", "guide": "1"}, {"name": "親指でんき", "region": "全国", "area": "東京都", "phone": "0120-993-906", "category": "新電力"}, {"name": "まちエネ", "region": "関東", "area": "東京都", "phone": "0570-200-767", "category": "新電力"}, {"name": "グリーナでんき", "region": "全国", "area": "東京都", "phone": "0120-33-7775", "category": "新電力"}, {"name": "コスモでんき", "region": "全国", "area": "東京都", "phone": "0120-530-155", "category": "新電力", "guide": "1→2"}, {"name": "ドコモでんき", "region": "全国", "area": "東京都", "phone": "0120-048-360", "category": "新電力", "note": "ドコモユーザー: #9795"}, {"name": "ONEでんき", "region": "全国", "area": "東京都", "phone": "0570-070-336", "category": "新電力"}, {"name": "PinTでんき", "region": "全国", "area": "東京都", "phone": "0120-855-218", "category": "新電力"}, {"name": "リミックスでんき", "region": "全国", "area": "東京都", "phone": "03-6303-0339", "category": "新電力"}, {"name": "エバーグリーン・リテイリング", "region": "全国", "area": "東京都", "phone": "0120-613-700", "category": "新電力"}, {"name": "idemitsuでんき（出光興産）", "region": "全国", "area": "東京都", "phone": "0120-033-364", "category": "新電力"}, {"name": "エネワンでんき", "region": "全国", "area": "東京都", "phone": "0570-001-296", "category": "新電力", "guide": "1→4"}, {"name": "ジニーエナジー", "region": "全国", "area": "東京都", "phone": "0120-088-251", "category": "新電力"}, {"name": "サーラeエナジー", "region": "中部", "area": "愛知県", "phone": "0120-575-504", "category": "新電力"}, {"name": "坊っちゃん電力", "region": "四国", "area": "愛媛県", "phone": "089-968-2244", "category": "新電力"}, {"name": "よかエネ", "region": "全国", "area": "大阪府", "phone": "0120-700-507", "category": "新電力"}, {"name": "ピタでん", "region": "全国", "area": "東京都", "phone": "050-2018-8555", "category": "新電力", "note": "⚠ 新規申込停止"}, {"name": "ジェイコムウエスト電力", "region": "関西", "area": "大阪府", "phone": "0120-919-100", "category": "新電力"}, {"name": "新日本エネルギー", "region": "全国", "area": "東京都", "phone": "03-6774-2722", "category": "新電力"}, {"name": "タダ電", "region": "全国", "area": "東京都", "phone": "050-5799-3670", "category": "新電力"}, {"name": "エネクスライフサービス", "region": "全国", "area": "東京都", "phone": "0120-805-113", "category": "新電力"}, {"name": "アストでんき", "region": "全国", "area": "東京都", "phone": "0120-609-163", "category": "新電力"}, {"name": "西部ガスの電気", "region": "九州", "area": "福岡県", "phone": "0570-000-312", "category": "ガス系電力"}, {"name": "北海道ガスの電気", "region": "北海道", "area": "北海道", "phone": "0570-008-800", "category": "ガス系電力"}, {"name": "京葉ガスの電気", "region": "関東", "area": "千葉県", "phone": "047-361-0211", "category": "ガス系電力"}, {"name": "静岡ガスの電気", "region": "中部", "area": "静岡県", "phone": "054-284-4515", "category": "ガス系電力"}, {"name": "東邦ガスの電気", "region": "中部", "area": "愛知県", "phone": "0570-015-456", "category": "ガス系電力", "guide": "9"}, {"name": "広島ガスの電気", "region": "中国", "area": "広島県", "phone": "082-251-2176", "category": "ガス系電力"}, {"name": "四国ガスの電気", "region": "四国", "area": "愛媛県", "phone": "0570-088-247", "category": "ガス系電力"}, {"name": "北陸ガスの電気", "region": "北陸", "area": "新潟県", "phone": "0570-025-880", "category": "ガス系電力", "note": "別番号: 025-229-1104"}, {"name": "仙台市ガスの電気", "region": "東北", "area": "宮城県", "phone": "0800-800-8977", "category": "ガス系電力"}, {"name": "岡山ガスの電気", "region": "中国", "area": "岡山県", "phone": "086-272-3111", "category": "ガス系電力"}, {"name": "ニチガスでんき（東京）", "region": "関東", "area": "東京都", "phone": "0120-445-670", "category": "ガス系電力"}, {"name": "ニチガスでんき（神奈川・静岡）", "region": "関東", "area": "神奈川県", "phone": "0120-149-333", "category": "ガス系電力"}, {"name": "ニチガスでんき（埼玉）", "region": "関東", "area": "埼玉県", "phone": "0120-36-1139", "category": "ガス系電力"}, {"name": "ニチガスでんき（千葉）", "region": "関東", "area": "千葉県", "phone": "0120-58-2985", "category": "ガス系電力"}, {"name": "太陽ガスでんき", "region": "九州", "area": "鹿児島県", "phone": "099-273-2651", "category": "ガス系電力", "note": "伊集院営業所"}, {"name": "須賀川ガスの電気", "region": "東北", "area": "福島県", "phone": "0248-75-2188", "category": "ガス系電力"}, {"name": "レモンガスの電気", "region": "関東", "area": "神奈川県", "phone": "0120-224-175", "category": "ガス系電力"}, {"name": "河原実業の電気", "region": "関東", "area": "東京都", "phone": "042-552-0311", "category": "ガス系電力"}, {"name": "角栄ガスの電気", "region": "関東", "area": "千葉県", "phone": "0120-242-151", "category": "ガス系電力"}, {"name": "ニチガスニューエナジー", "region": "関東", "area": "東京都", "phone": "0120-328-875", "category": "ガス系電力"}, {"name": "武州ガスの電気", "region": "関東", "area": "埼玉県", "phone": "049-241-9011", "category": "ガス系電力"}, {"name": "入間ガスの電気", "region": "関東", "area": "埼玉県", "phone": "04-2964-1341", "category": "ガス系電力"}, {"name": "桐生ガスの電気", "region": "関東", "area": "群馬県", "phone": "0277-45-2184", "category": "ガス系電力"}, {"name": "佐野ガスの電気", "region": "関東", "area": "栃木県", "phone": "0283-22-0500", "category": "ガス系電力"}, {"name": "常磐都市ガスの電気", "region": "東北", "area": "福島県", "phone": "0246-21-2181", "category": "ガス系電力"}, {"name": "東彩ガスの電気", "region": "関東", "area": "埼玉県", "phone": "048-998-5115", "category": "ガス系電力"}, {"name": "日本海ガスの電気", "region": "北陸", "area": "富山県", "phone": "076-432-2214", "category": "ガス系電力"}, {"name": "長野都市ガスの電気", "region": "中部", "area": "長野県", "phone": "026-226-8161", "category": "ガス系電力"}, {"name": "大多喜ガスの電気", "region": "関東", "area": "千葉県", "phone": "0470-82-2111", "category": "ガス系電力"}, {"name": "武陽ガスの電気", "region": "関東", "area": "埼玉県", "phone": "042-973-0661", "category": "ガス系電力"}, {"name": "大和ガスの電気", "region": "関西", "area": "奈良県", "phone": "0745-22-2100", "category": "ガス系電力"}, {"name": "津市都市ガスの電気", "region": "中部", "area": "三重県", "phone": "059-228-9131", "category": "ガス系電力"}, {"name": "北日本ガスの電気", "region": "東北", "area": "秋田県", "phone": "018-862-4101", "category": "ガス系電力"}, {"name": "会津若松ガスの電気", "region": "東北", "area": "福島県", "phone": "0242-28-5200", "category": "ガス系電力"}, {"name": "さいたまガスの電気", "region": "関東", "area": "埼玉県", "phone": "048-641-2105", "category": "ガス系電力"}, {"name": "みやまスマートエネルギー", "region": "九州", "area": "福岡県", "phone": "0120-17-3804", "category": "地域電力", "note": "⚠ 原則キャンセル不可"}, {"name": "湘南電力", "region": "関東", "area": "神奈川県", "phone": "050-2018-7795", "category": "地域電力"}, {"name": "浜松新電力", "region": "中部", "area": "静岡県", "phone": "0120-341-682", "category": "地域電力"}, {"name": "中之条パワー", "region": "関東", "area": "群馬県", "phone": "0279-25-8072", "category": "地域電力"}, {"name": "いこま市民パワー", "region": "関西", "area": "奈良県", "phone": "0743-75-5020", "category": "地域電力"}, {"name": "ところざわ未来電力", "region": "関東", "area": "埼玉県", "phone": "04-2940-5030", "category": "地域電力"}, {"name": "やまがた新電力", "region": "東北", "area": "山形県", "phone": "023-627-3210", "category": "地域電力"}, {"name": "秋田スマートエネルギー", "region": "東北", "area": "秋田県", "phone": "-", "category": "地域電力", "note": "⚠ 電力会社がない（サービス終了）"}, {"name": "福島電力", "region": "東北", "area": "福島県", "phone": "024-572-6033", "category": "地域電力"}, {"name": "ひおき地域エネルギー", "region": "九州", "area": "鹿児島県", "phone": "099-248-7401", "category": "地域電力"}, {"name": "おおた電力", "region": "関東", "area": "群馬県", "phone": "0276-47-1111", "category": "地域電力"}, {"name": "奥出雲電力", "region": "中国", "area": "島根県", "phone": "0854-54-2524", "category": "地域電力"}, {"name": "ローカルエナジー", "region": "中国", "area": "鳥取県", "phone": "0859-57-5415", "category": "地域電力"}, {"name": "成田香取エネルギー", "region": "関東", "area": "千葉県", "phone": "0478-79-5621", "category": "地域電力"}, {"name": "宮古新電力", "region": "東北", "area": "岩手県", "phone": "0193-77-3825", "category": "地域電力"}, {"name": "ひむかおひさまネットワーク", "region": "九州", "area": "宮崎県", "phone": "0985-89-5512", "category": "地域電力"}, {"name": "北九州パワー", "region": "九州", "area": "福岡県", "phone": "093-953-6540", "category": "地域電力"}, {"name": "うなかみの大地", "region": "関東", "area": "千葉県", "phone": "0479-50-0151", "category": "地域電力"}, {"name": "とっとり市民電力", "region": "中国", "area": "鳥取県", "phone": "0570-04-8844", "category": "地域電力"}, {"name": "こなんウルトラパワー", "region": "関西", "area": "滋賀県", "phone": "0748-71-3822", "category": "地域電力"}, {"name": "かずさスマートエナジー", "region": "関東", "area": "千葉県", "phone": "03-6262-1472", "category": "地域電力"}, {"name": "おおさきエネルギー", "region": "東北", "area": "宮城県", "phone": "03-3443-7177", "category": "地域電力"}, {"name": "千葉電力", "region": "関東", "area": "千葉県", "phone": "0120-318-391", "category": "地域電力", "note": "別番号: 043-306-2055"}, {"name": "熊本電力", "region": "九州", "area": "熊本県", "phone": "0570-099-959", "category": "地域電力"}, {"name": "和歌山電力", "region": "関西", "area": "和歌山県", "phone": "073-488-1375", "category": "地域電力"}, {"name": "ふくしま新電力", "region": "東北", "area": "福島県", "phone": "0243-24-1215", "category": "地域電力"}, {"name": "青森県民エナジー", "region": "東北", "area": "青森県", "phone": "017-752-0359", "category": "地域電力"}, {"name": "いわて電力", "region": "東北", "area": "岩手県", "phone": "019-613-2250", "category": "地域電力"}, {"name": "ながさき地域電力", "region": "九州", "area": "長崎県", "phone": "095-801-0200", "category": "地域電力"}, {"name": "おきなわコープエナジー", "region": "沖縄", "area": "沖縄県", "phone": "098-879-1144", "category": "地域電力"}, {"name": "出雲市民電力", "region": "中国", "area": "島根県", "phone": "0853-25-7700", "category": "地域電力"}, {"name": "みやこ電力", "region": "関西", "area": "京都府", "phone": "075-585-5200", "category": "地域電力"}, {"name": "なら電力", "region": "関西", "area": "奈良県", "phone": "0742-27-4400", "category": "地域電力"}, {"name": "おおさかパワー", "region": "関西", "area": "大阪府", "phone": "06-6210-3000", "category": "地域電力"}, {"name": "ひょうご電力", "region": "関西", "area": "兵庫県", "phone": "078-321-2600", "category": "地域電力"}, {"name": "とくしま電力", "region": "四国", "area": "徳島県", "phone": "088-611-5500", "category": "地域電力"}, {"name": "こうち電力", "region": "四国", "area": "高知県", "phone": "088-855-5500", "category": "地域電力"}, {"name": "おおいた電力", "region": "九州", "area": "大分県", "phone": "097-537-0007", "category": "地域電力"}, {"name": "かごしま電力", "region": "九州", "area": "鹿児島県", "phone": "099-213-0088", "category": "地域電力"}, {"name": "さが電力", "region": "九州", "area": "佐賀県", "phone": "0952-97-7011", "category": "地域電力"}, {"name": "ながの電力", "region": "中部", "area": "長野県", "phone": "026-217-3081", "category": "地域電力"}, {"name": "やまなし電力", "region": "中部", "area": "山梨県", "phone": "055-236-6050", "category": "地域電力"}, {"name": "ぎふ電力", "region": "中部", "area": "岐阜県", "phone": "058-272-5580", "category": "地域電力"}, {"name": "にいがた電力", "region": "北陸", "area": "新潟県", "phone": "025-288-5600", "category": "地域電力"}, {"name": "いしかわ電力", "region": "北陸", "area": "石川県", "phone": "076-255-1201", "category": "地域電力"}, {"name": "ふくい電力", "region": "北陸", "area": "福井県", "phone": "0776-97-6190", "category": "地域電力"}, {"name": "みえ電力", "region": "中部", "area": "三重県", "phone": "059-253-7021", "category": "地域電力"}, {"name": "しずおか電力", "region": "中部", "area": "静岡県", "phone": "054-254-3030", "category": "地域電力"}, {"name": "とちぎ電力", "region": "関東", "area": "栃木県", "phone": "028-612-6000", "category": "地域電力"}, {"name": "ちば電力", "region": "関東", "area": "千葉県", "phone": "043-290-6010", "category": "地域電力"}, {"name": "いばらき電力", "region": "関東", "area": "茨城県", "phone": "029-222-8801", "category": "地域電力"}, {"name": "ネクストパワーやまと", "region": "関西", "area": "奈良県", "phone": "0742-33-0345", "category": "地域電力"}, {"name": "久慈地域エネルギー", "region": "東北", "area": "岩手県", "phone": "0194-66-9800", "category": "地域電力"}, {"name": "会津電力", "region": "東北", "area": "福島県", "phone": "0242-36-7030", "category": "地域電力"}, {"name": "飯田まちづくり電力", "region": "中部", "area": "長野県", "phone": "0265-56-0707", "category": "地域電力"}, {"name": "おひさま進歩エネルギー", "region": "中部", "area": "長野県", "phone": "0265-56-3711", "category": "地域電力"}, {"name": "信州Greenでんき", "region": "中部", "area": "長野県", "phone": "026-223-5088", "category": "地域電力"}, {"name": "水戸電力", "region": "関東", "area": "茨城県", "phone": "029-297-6677", "category": "地域電力"}, {"name": "銚子電力", "region": "関東", "area": "千葉県", "phone": "0479-21-1230", "category": "地域電力"}, {"name": "かわさきパワー", "region": "関東", "area": "神奈川県", "phone": "044-200-2508", "category": "地域電力"}, {"name": "世田谷みどりの電気", "region": "関東", "area": "東京都", "phone": "03-6805-2228", "category": "地域電力"}, {"name": "テプコカスタマーサービス", "region": "関東", "area": "東京都", "phone": "0120-995-333", "category": "大手関連"}, {"name": "きらりエナジー（関西電力系）", "region": "関西", "area": "大阪府", "phone": "0800-200-0074", "category": "大手関連"}, {"name": "九電みらいエナジー", "region": "全国", "area": "福岡県", "phone": "092-981-0981", "category": "大手関連", "note": "⚠ 電力販売は行なっていない"}, {"name": "東北電力フロンティア", "region": "東北", "area": "宮城県", "phone": "050-3189-4031", "category": "大手関連"}, {"name": "中電プラス（中部電力系）", "region": "中部", "area": "愛知県", "phone": "0120-048-480", "category": "大手関連"}, {"name": "四電エナジーサービス", "region": "四国", "area": "香川県", "phone": "087-802-7450", "category": "大手関連"}, {"name": "北電総合サービス", "region": "北海道", "area": "北海道", "phone": "011-261-5134", "category": "大手関連"}, {"name": "関西電力ガス", "region": "関西", "area": "大阪府", "phone": "0800-777-8810", "category": "大手関連"}, {"name": "アクアエナジー100", "region": "関東", "area": "東京都", "phone": "0120-995-113", "category": "大手関連"}, {"name": "エネオスパワー", "region": "全国", "area": "東京都", "phone": "0120-15-8704", "category": "エネルギー系"}, {"name": "伊藤忠エネクス", "region": "全国", "area": "東京都", "phone": "03-6204-8000", "category": "エネルギー系"}, {"name": "シナネンでんき", "region": "全国", "area": "東京都", "phone": "03-6478-7885", "category": "エネルギー系"}, {"name": "太陽石油でんき", "region": "四国", "area": "愛媛県", "phone": "089-909-8830", "category": "エネルギー系"}, {"name": "昭和シェルでんき", "region": "全国", "area": "東京都", "phone": "0120-011-245", "category": "エネルギー系"}, {"name": "ミサワMRD電気", "region": "関東", "area": "東京都", "phone": "0120-727-330", "category": "エネルギー系"}, {"name": "niftyでんき", "region": "全国", "area": "東京都", "phone": "0120-50-2210", "category": "通信系電力"}, {"name": "BIGLOBEでんき", "region": "全国", "area": "東京都", "phone": "0120-925-438", "category": "通信系電力"}, {"name": "So-netでんき", "region": "全国", "area": "東京都", "phone": "0120-80-7761", "category": "通信系電力"}, {"name": "TOKAIでんき", "region": "中部", "area": "静岡県", "phone": "0120-006-330", "category": "通信系電力"}, {"name": "DTIでんき", "region": "全国", "area": "東京都", "phone": "0570-00-4740", "category": "通信系電力"}, {"name": "ASAHIネットでんき", "region": "全国", "area": "東京都", "phone": "0120-577-108", "category": "通信系電力"}, {"name": "イッツコムでんき", "region": "関東", "area": "東京都", "phone": "0120-109-199", "category": "通信系電力"}, {"name": "STNetでんき", "region": "四国", "area": "香川県", "phone": "0120-085-340", "category": "通信系電力"}, {"name": "生活クラブエナジー", "region": "関東", "area": "東京都", "phone": "0120-112-075", "category": "生協系"}, {"name": "パルシステムでんき", "region": "関東", "area": "東京都", "phone": "0120-868-106", "category": "生協系"}, {"name": "コープでんき（コープデリ）", "region": "関東", "area": "埼玉県", "phone": "0120-999-830", "category": "生協系"}, {"name": "トドック電力", "region": "北海道", "area": "北海道", "phone": "0120-502-200", "category": "生協系"}, {"name": "おうちコープでんき", "region": "関東", "area": "神奈川県", "phone": "0120-581-123", "category": "生協系"}, {"name": "みやぎ生協でんき", "region": "東北", "area": "宮城県", "phone": "022-218-3105", "category": "生協系"}, {"name": "コープさっぽろでんき", "region": "北海道", "area": "北海道", "phone": "0120-609-818", "category": "生協系"}, {"name": "コープ九州でんき", "region": "九州", "area": "福岡県", "phone": "0120-474-120", "category": "生協系"}, {"name": "レネッセンス", "region": "全国", "area": "東京都", "phone": "03-6205-7878", "category": "再エネ系"}, {"name": "GREENa", "region": "全国", "area": "東京都", "phone": "03-6421-6652", "category": "再エネ系"}, {"name": "ハチドリ電力", "region": "全国", "area": "東京都", "phone": "0120-960-258", "category": "再エネ系"}, {"name": "スマートテック", "region": "関東", "area": "東京都", "phone": "-", "category": "再エネ系", "note": "⚠ 電話番号なし"}, {"name": "TERA Energy", "region": "全国", "area": "広島県", "phone": "082-569-5330", "category": "再エネ系"}, {"name": "グリーンピープルズパワー", "region": "全国", "area": "東京都", "phone": "03-6274-8660", "category": "再エネ系"}, {"name": "バイオマスパワー", "region": "中部", "area": "静岡県", "phone": "054-663-0005", "category": "再エネ系"}, {"name": "たんたんエナジー", "region": "関西", "area": "京都府", "phone": "0773-65-5020", "category": "再エネ系"}, {"name": "えねこ", "region": "中部", "area": "愛知県", "phone": "052-756-4077", "category": "再エネ系"}, {"name": "テラエナジー", "region": "全国", "area": "京都府", "phone": "0120-598-116", "category": "再エネ系"}, {"name": "エコスタイルでんき", "region": "全国", "area": "大阪府", "phone": "0120-575-051", "category": "再エネ系", "note": "⚠ 新規申込停止中"}, {"name": "東急パワーサプライ（東急でんき）", "region": "関東", "area": "東京都", "phone": "0120-109-708", "category": "住宅系電力", "guide": "6→3"}, {"name": "大東エナジー", "region": "全国", "area": "東京都", "phone": "050-1791-1270", "category": "住宅系電力"}, {"name": "レオパレスでんき", "region": "全国", "area": "東京都", "phone": "0120-590-990", "category": "住宅系電力"}, {"name": "東建パワー", "region": "全国", "area": "愛知県", "phone": "0120-51-5861", "category": "住宅系電力"}, {"name": "アパマンでんき", "region": "全国", "area": "東京都", "phone": "0120-668-088", "category": "住宅系電力"}, {"name": "URでんき", "region": "関東", "area": "神奈川県", "phone": "0120-411-300", "category": "住宅系電力"}, {"name": "大和ハウスのでんき", "region": "全国", "area": "大阪府", "phone": "0120-629-755", "category": "住宅系電力"}, {"name": "エネット", "region": "全国", "area": "東京都", "phone": "0120-2233-79", "category": "法人向け"}, {"name": "日本テクノ", "region": "全国", "area": "東京都", "phone": "0120-81-2499", "category": "法人向け"}, {"name": "オリックス電力", "region": "全国", "area": "東京都", "phone": "03-6777-3623", "category": "法人向け"}, {"name": "アーバンエナジー", "region": "全国", "area": "東京都", "phone": "03-6705-0430", "category": "法人向け"}, {"name": "F-Power", "region": "全国", "area": "東京都", "phone": "03-6625-4370", "category": "法人向け"}, {"name": "グローバルエンジニアリング", "region": "全国", "area": "東京都", "phone": "03-3502-5721", "category": "法人向け"}, {"name": "新出光（イデックスでんき）", "region": "九州", "area": "福岡県", "phone": "092-260-7729", "category": "法人向け"}, {"name": "SBパワー", "region": "全国", "area": "東京都", "phone": "03-6889-2370", "category": "法人向け"}, {"name": "サミットエナジー", "region": "全国", "area": "東京都", "phone": "0120-504-124", "category": "法人向け", "note": "⚠ 新規受付停止"}, {"name": "ENEOS Power Supply", "region": "全国", "area": "東京都", "phone": "03-6257-7640", "category": "法人向け"}, {"name": "東芝エネルギーシステムズ", "region": "全国", "area": "神奈川県", "phone": "044-331-0070", "category": "法人向け"}, {"name": "三菱パワー電力サービス", "region": "全国", "area": "神奈川県", "phone": "045-200-9111", "category": "法人向け"}, {"name": "日揮パワーサービス", "region": "全国", "area": "神奈川県", "phone": "045-682-8211", "category": "法人向け"}, {"name": "電源開発（Jパワー）", "region": "全国", "area": "東京都", "phone": "03-3546-2211", "category": "法人向け"}, {"name": "日本原子力発電", "region": "全国", "area": "東京都", "phone": "03-6371-7000", "category": "法人向け"}, {"name": "関電エネルギーソリューション", "region": "関西", "area": "大阪府", "phone": "06-7178-2828", "category": "法人向け"}, {"name": "中央電力", "region": "全国", "area": "東京都", "phone": "0120-68-0313", "category": "法人向け"}, {"name": "NTTアノードエナジー", "region": "全国", "area": "東京都", "phone": "03-6738-3211", "category": "法人向け", "note": "フォームのみの可能性あり"}, {"name": "リコージャパン電力", "region": "全国", "area": "東京都", "phone": "03-6838-2600", "category": "法人向け"}, {"name": "東京都電力", "region": "関東", "area": "東京都", "phone": "03-5320-7740", "category": "公営電力"}, {"name": "神戸市電気事業", "region": "関西", "area": "兵庫県", "phone": "078-322-0321", "category": "公営電力"}, {"name": "金沢市企業局電気", "region": "北陸", "area": "石川県", "phone": "076-220-2608", "category": "公営電力"}, {"name": "富山県企業局電気", "region": "北陸", "area": "富山県", "phone": "076-444-2146", "category": "公営電力"}, {"name": "新潟県企業局電気", "region": "北陸", "area": "新潟県", "phone": "025-280-5260", "category": "公営電力"}, {"name": "長野県企業局電気", "region": "中部", "area": "長野県", "phone": "026-235-7377", "category": "公営電力"}, {"name": "群馬県企業局電気", "region": "関東", "area": "群馬県", "phone": "027-226-3955", "category": "公営電力"}, {"name": "栃木県企業局電気", "region": "関東", "area": "栃木県", "phone": "028-623-3522", "category": "公営電力"}, {"name": "宮崎県企業局電気", "region": "九州", "area": "宮崎県", "phone": "0985-26-7278", "category": "公営電力"}, {"name": "岩手県企業局電気", "region": "東北", "area": "岩手県", "phone": "019-629-6400", "category": "公営電力"}, {"name": "山形県企業局電気", "region": "東北", "area": "山形県", "phone": "023-630-2374", "category": "公営電力"}, {"name": "福島県企業局電気", "region": "東北", "area": "福島県", "phone": "024-521-7246", "category": "公営電力"}, {"name": "三重県企業庁電気", "region": "中部", "area": "三重県", "phone": "059-224-2824", "category": "公営電力"}, {"name": "和歌山県企業局電気", "region": "関西", "area": "和歌山県", "phone": "073-441-3203", "category": "公営電力"}, {"name": "鳥取県企業局電気", "region": "中国", "area": "鳥取県", "phone": "0857-26-7447", "category": "公営電力"}, {"name": "山口県企業局電気", "region": "中国", "area": "山口県", "phone": "083-933-3630", "category": "公営電力"}, {"name": "徳島県企業局電気", "region": "四国", "area": "徳島県", "phone": "088-621-2627", "category": "公営電力"}, {"name": "大分県企業局電気", "region": "九州", "area": "大分県", "phone": "097-506-5028", "category": "公営電力"}, {"name": "熊本県企業局電気", "region": "九州", "area": "熊本県", "phone": "096-333-2519", "category": "公営電力"}, {"name": "秋田県企業局電気", "region": "東北", "area": "秋田県", "phone": "018-860-3390", "category": "公営電力"}, {"name": "エフビットでんき", "region": "全国", "area": "京都府", "phone": "075-211-3737", "category": "新電力"}, {"name": "ナンワエナジー", "region": "九州", "area": "鹿児島県", "phone": "-", "category": "新電力", "note": "⚠ サービス終了"}, {"name": "アイ・グリッド・ソリューションズ", "region": "全国", "area": "東京都", "phone": "0120-200-635", "category": "新電力"}, {"name": "洸陽電機", "region": "全国", "area": "兵庫県", "phone": "078-265-1800", "category": "新電力"}, {"name": "新日鉄住金エンジニアリング電力", "region": "全国", "area": "東京都", "phone": "03-6665-2000", "category": "新電力"}, {"name": "エネサーブ", "region": "全国", "area": "滋賀県", "phone": "0749-63-2111", "category": "新電力"}, {"name": "ウエスト電力", "region": "全国", "area": "広島県", "phone": "082-535-2800", "category": "新電力"}, {"name": "トラストバンクエナジー", "region": "全国", "area": "東京都", "phone": "03-6843-3805", "category": "新電力"}, {"name": "タクマエナジー", "region": "全国", "area": "兵庫県", "phone": "06-6483-2685", "category": "新電力"}, {"name": "TERASELでんき", "region": "全国", "area": "東京都", "phone": "-", "category": "新電力", "note": "⚠ フォームから受付（電話受付なし）"}, {"name": "オクトパスエナジー", "region": "全国", "area": "東京都", "phone": "0800-080-7927", "category": "新電力"}, {"name": "Japan Power", "region": "全国", "area": "東京都", "phone": "0570-783-885", "category": "新電力"}, {"name": "しろくまパワー", "region": "全国", "area": "北海道", "phone": "011-206-8696", "category": "新電力"}, {"name": "スカイでんき", "region": "全国", "area": "東京都", "phone": "0120-985-630", "category": "新電力"}, {"name": "UQでんき", "region": "全国", "area": "東京都", "phone": "0120-925-438", "category": "新電力"}, {"name": "eo電気", "region": "関西", "area": "大阪府", "phone": "0120-919-151", "category": "新電力"}, {"name": "BBIQでんき", "region": "九州", "area": "福岡県", "phone": "0120-986-003", "category": "新電力"}, {"name": "BICでんき", "region": "全国", "area": "東京都", "phone": "0120-267-140", "category": "新電力"}, {"name": "HISでんき", "region": "全国", "area": "長崎県", "phone": "050-3852-1193", "category": "新電力"}, {"name": "サイサンの電気（エネワン）", "region": "全国", "area": "埼玉県", "phone": "0570-001-296", "category": "新電力"}, {"name": "イワタニでんき", "region": "全国", "area": "大阪府", "phone": "0120-117-704", "category": "新電力"}, {"name": "アンフィニでんき", "region": "全国", "area": "東京都", "phone": "03-6205-4965", "category": "新電力"}, {"name": "グランデータ", "region": "全国", "area": "東京都", "phone": "0570-070-336", "category": "新電力"}, {"name": "まるっとでんき", "region": "全国", "area": "東京都", "phone": "0120-913-035", "category": "新電力"}, {"name": "九州エナジー", "region": "九州", "area": "福岡県", "phone": "092-292-6010", "category": "新電力"}, {"name": "出光電気（北海道エリア）", "region": "北海道", "area": "北海道", "phone": "0120-011-245", "category": "新電力"}, {"name": "めぐるでんき", "region": "全国", "area": "東京都", "phone": "03-6455-7773", "category": "新電力"}, {"name": "おトクでんき", "region": "全国", "area": "大阪府", "phone": "06-6210-3030", "category": "新電力"}, {"name": "いい部屋でんき", "region": "全国", "area": "東京都", "phone": "050-1791-1270", "category": "新電力"}, {"name": "WizElectric", "region": "全国", "area": "東京都", "phone": "0120-114-714", "category": "新電力"}, {"name": "まちでんき", "region": "関東", "area": "東京都", "phone": "0120-346-410", "category": "新電力"}, {"name": "インフラでんき", "region": "全国", "area": "東京都", "phone": "0120-883-910", "category": "新電力"}, {"name": "エネチェンジ電力", "region": "全国", "area": "東京都", "phone": "03-6774-6371", "category": "新電力"}, {"name": "ベストエコ", "region": "全国", "area": "東京都", "phone": "0120-770-477", "category": "新電力"}, {"name": "鈴与電力", "region": "中部", "area": "静岡県", "phone": "054-354-3131", "category": "新電力"}, {"name": "小田急でんき", "region": "関東", "area": "東京都", "phone": "0120-46-0909", "category": "新電力"}, {"name": "京急でんき", "region": "関東", "area": "東京都", "phone": "0120-165-037", "category": "新電力"}, {"name": "東武でんき", "region": "関東", "area": "東京都", "phone": "0120-649-108", "category": "新電力"}, {"name": "西鉄でんき", "region": "九州", "area": "福岡県", "phone": "0120-706-381", "category": "新電力"}, {"name": "阪急でんき", "region": "関西", "area": "大阪府", "phone": "0120-87-1210", "category": "新電力"}, {"name": "近鉄でんき", "region": "関西", "area": "大阪府", "phone": "0120-474-301", "category": "新電力"}, {"name": "名鉄でんき", "region": "中部", "area": "愛知県", "phone": "0120-737-060", "category": "新電力"}, {"name": "西武でんき", "region": "関東", "area": "東京都", "phone": "0120-41-0081", "category": "新電力"}, {"name": "相鉄でんき", "region": "関東", "area": "神奈川県", "phone": "0120-650-117", "category": "新電力"}, {"name": "北大阪急行でんき", "region": "関西", "area": "大阪府", "phone": "06-6834-4333", "category": "新電力"}, {"name": "山陽電気でんき", "region": "関西", "area": "兵庫県", "phone": "078-940-3883", "category": "新電力"}, {"name": "りゅうせき電力", "region": "沖縄", "area": "沖縄県", "phone": "098-870-7001", "category": "新電力"}, {"name": "ヘルスケアでんき", "region": "全国", "area": "東京都", "phone": "03-6455-4790", "category": "新電力"}, {"name": "じぶん電力", "region": "全国", "area": "東京都", "phone": "03-6805-2228", "category": "新電力"}, {"name": "エルフでんき", "region": "全国", "area": "東京都", "phone": "0120-772-181", "category": "新電力"}, {"name": "プレミアムグリーンパワー", "region": "全国", "area": "東京都", "phone": "03-6262-7770", "category": "新電力"}, {"name": "ジャパン電力エナジー", "region": "全国", "area": "東京都", "phone": "0120-859-830", "category": "新電力"}, {"name": "出光グリーンパワー", "region": "全国", "area": "東京都", "phone": "03-3213-3130", "category": "産業系電力"}, {"name": "JFEエンジニアリング電力", "region": "全国", "area": "神奈川県", "phone": "045-505-7004", "category": "産業系電力"}, {"name": "日立造船エネルギー", "region": "全国", "area": "大阪府", "phone": "06-6466-7800", "category": "産業系電力"}, {"name": "王子グリーンエナジー", "region": "全国", "area": "東京都", "phone": "03-3563-1111", "category": "産業系電力"}, {"name": "住友林業エナジー", "region": "全国", "area": "東京都", "phone": "03-3214-2270", "category": "産業系電力"}, {"name": "テスエナジー", "region": "全国", "area": "東京都", "phone": "03-5157-1900", "category": "産業系電力"}, {"name": "太平電業パワー", "region": "全国", "area": "東京都", "phone": "03-5623-2060", "category": "産業系電力"}, {"name": "千代田化工電力", "region": "全国", "area": "神奈川県", "phone": "045-225-7777", "category": "産業系電力"}];
+
+const REGIONS = ["全て","北海道","東北","関東","北陸","中部","関西","中国","四国","九州","沖縄","全国"];
+const CATEGORIES = ["全て","大手電力","新電力","ガス系電力","地域電力","大手関連","公営電力","エネルギー系","通信系電力","生協系","再エネ系","住宅系電力","法人向け","産業系電力"];
+const PER_PAGE = 20;
+
+const CAT_COLORS = {"大手電力":{bg:"rgba(239,68,68,.12)",color:"#f87171"},"新電力":{bg:"rgba(59,130,246,.12)",color:"#60a5fa"},"ガス系電力":{bg:"rgba(16,185,129,.12)",color:"#34d399"},"地域電力":{bg:"rgba(168,85,247,.12)",color:"#a78bfa"},"大手関連":{bg:"rgba(244,114,182,.12)",color:"#f472b6"},"公営電力":{bg:"rgba(251,146,60,.12)",color:"#fb923c"},"エネルギー系":{bg:"rgba(45,212,191,.12)",color:"#2dd4bf"},"通信系電力":{bg:"rgba(99,102,241,.12)",color:"#818cf8"},"生協系":{bg:"rgba(132,204,22,.12)",color:"#a3e635"},"再エネ系":{bg:"rgba(34,197,94,.12)",color:"#4ade80"},"住宅系電力":{bg:"rgba(236,72,153,.12)",color:"#ec4899"},"法人向け":{bg:"rgba(148,163,184,.12)",color:"#94a3b8"},"産業系電力":{bg:"rgba(251,191,36,.12)",color:"#fbbf24"}};
+
+let search = "", region = "全て", category = "全て", page = 1;
+
+document.getElementById("subtitle").innerHTML = COMPANIES.length + '社の電力会社の問い合わせ先を検索 ・ <span style="color:#38bdf8">🔢 ガイダンス番号</span> 対応';
+
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function buildFilters() {
+  const rEl = document.getElementById("regionFilters");
+  rEl.innerHTML = REGIONS.map(r => `<button class="filter-btn ${region===r?'active':''}" onclick="setRegion('${r}')">${r}</button>`).join("");
+  const cEl = document.getElementById("categoryFilters");
+  cEl.innerHTML = CATEGORIES.map(c => `<button class="filter-btn ${category===c?'active':''}" onclick="setCategory('${esc(c)}')">${c}</button>`).join("");
+}
+
+function getFiltered() {
+  const q = search.toLowerCase();
+  return COMPANIES.filter(c => {
+    const ms = !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.area.includes(q) || c.region.includes(q) || c.category.includes(q) || (c.guide && c.guide.includes(q)) || (c.note && c.note.toLowerCase().includes(q));
+    const mr = region === "全て" || c.region === region;
+    const mc = category === "全て" || c.category === category;
+    return ms && mr && mc;
+  });
+}
+
+function render() {
+  buildFilters();
+  const filtered = getFiltered();
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  if (page > totalPages) page = totalPages || 1;
+  const start = (page - 1) * PER_PAGE;
+  const paged = filtered.slice(start, start + PER_PAGE);
+
+  document.getElementById("countText").textContent = filtered.length + "件中 " + Math.min(start + 1, filtered.length) + "〜" + Math.min(start + PER_PAGE, filtered.length) + "件";
+
+  const clearBtn = document.getElementById("clearBtn");
+  clearBtn.style.display = search ? "block" : "none";
+
+  if (paged.length === 0) {
+    document.getElementById("listEl").innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div style="font-size:14px">該当する電力会社が見つかりません</div><div style="font-size:12px;margin-top:4px">検索条件を変更してお試しください</div></div>';
+  } else {
+    let html = "";
+    paged.forEach((c, i) => {
+      const cc = CAT_COLORS[c.category] || {bg:"rgba(255,255,255,.06)",color:"#94a3b8"};
+      const unavailable = c.phone === "-";
+      html += `<div class="row fade-in ${unavailable?'unavailable':''}" style="animation-delay:${i*20}ms">`;
+      html += `<div><div class="company-name">${esc(c.name)}</div><div class="meta">`;
+      html += `<span class="tag" style="background:${cc.bg};color:${cc.color}">${c.category}</span>`;
+      html += `<span class="area-text">${c.area}</span>`;
+      if (c.region !== c.area) html += `<span class="region-text">(${c.region})</span>`;
+      if (c.guide) html += `<span class="guide-tag">🔢 ${esc(c.guide)}</span>`;
+      html += `</div>`;
+      if (c.note) html += `<div class="note-text">${esc(c.note)}</div>`;
+      html += `</div>`;
+      if (!unavailable) {
+        const telNum = c.phone.replace(/-/g, "");
+        html += `<a href="tel:${telNum}" class="phone-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>${c.phone}</a>`;
+        html += `<button class="copy-btn" onclick="copyPhone('${c.phone}',this)" title="電話番号をコピー">コピー</button>`;
+      } else {
+        html += `<span class="phone-na">—</span><span></span>`;
+      }
+      html += `</div>`;
+    });
+    document.getElementById("listEl").innerHTML = html;
+  }
+
+  // pager
+  if (totalPages <= 1) {
+    document.getElementById("pagerEl").innerHTML = "";
+    return;
+  }
+  let ph = "";
+  ph += `<button class="page-btn" ${page===1?"disabled":""} onclick="goPage(1)">«</button>`;
+  ph += `<button class="page-btn" ${page===1?"disabled":""} onclick="goPage(${page-1})">‹</button>`;
+  const pages = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - page) <= 2) pages.push(p);
+  }
+  for (let idx = 0; idx < pages.length; idx++) {
+    if (idx > 0 && pages[idx] - pages[idx - 1] > 1) ph += `<span class="ellipsis">…</span>`;
+    ph += `<button class="page-btn ${pages[idx]===page?'current':''}" onclick="goPage(${pages[idx]})">${pages[idx]}</button>`;
+  }
+  ph += `<button class="page-btn" ${page===totalPages?"disabled":""} onclick="goPage(${page+1})">›</button>`;
+  ph += `<button class="page-btn" ${page===totalPages?"disabled":""} onclick="goPage(${totalPages})">»</button>`;
+  document.getElementById("pagerEl").innerHTML = ph;
+}
+
+function setRegion(r) { region = r; page = 1; render(); }
+function setCategory(c) { category = c; page = 1; render(); }
+function goPage(p) { page = p; window.scrollTo(0, 0); render(); }
+function clearSearch() { search = ""; document.getElementById("search").value = ""; page = 1; render(); }
+
+function copyPhone(phone, btn) {
+  const clean = phone.replace(/-/g, "");
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(clean);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = clean;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+  btn.textContent = "✓";
+  setTimeout(() => btn.textContent = "コピー", 1500);
+}
+
+function toggleStats() {
+  const box = document.getElementById("statsBox");
+  const btn = document.getElementById("statToggle");
+  if (box.classList.contains("open")) {
+    box.classList.remove("open");
+    btn.textContent = "▼ 統計を表示";
+  } else {
+    box.classList.add("open");
+    btn.textContent = "▲ 統計を閉じる";
+    // build stats
+    const byCategory = {};
+    COMPANIES.forEach(c => byCategory[c.category] = (byCategory[c.category] || 0) + 1);
+    const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+    let h = `<div style="font-size:13px;font-weight:700;margin-bottom:14px;color:#cbd5e1">カテゴリ別内訳（全${COMPANIES.length}社）</div>`;
+    sorted.forEach(([cat, count]) => {
+      h += `<div class="stat-row"><div class="stat-row-head"><span>${cat}</span><span>${count}社</span></div><div class="stat-bar-bg"><div class="stat-bar" style="width:${(count/COMPANIES.length*100).toFixed(1)}%"></div></div></div>`;
+    });
+    box.innerHTML = h;
+  }
+}
+
+document.getElementById("search").addEventListener("input", function() {
+  search = this.value;
+  page = 1;
+  render();
+});
+
+render();
+document.getElementById("search").focus();
+</script>
+</body>
+</html>
